@@ -1,0 +1,19 @@
+[Unit]
+Description=Voice keyboard: push-to-talk dictation daemon
+Documentation=file://@PROJECT@/README.md
+After=graphical-session.target pipewire.service wireplumber.service
+PartOf=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=@PROJECT@/.venv/bin/voice-keyboard-daemon
+Restart=on-failure
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+Environment=HF_HUB_DISABLE_TELEMETRY=1
+# The model is downloaded on first start; give it time.
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=graphical-session.target
