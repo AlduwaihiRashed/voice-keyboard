@@ -90,12 +90,6 @@ wheels = [
 ]
 
 [[package]]
-name = "evdev"
-version = "2.0.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2e/07/eb30593524303d1367f0dc00c1c66582c994dba412a47751e34bad9fa29b/evdev-2.0.0.tar.gz", hash = "sha256:442fb3f4c8dfc9e61e901133c356220c02d663eca8f34722e0cecdd637eba504", size = 33766, upload-time = "2026-08-23T10:31:26.835Z" }
-
-[[package]]
 name = "faster-whisper"
 version = "1.2.1"
 source = { registry = "https://pypi.org/simple" }
@@ -476,14 +470,13 @@ source = { editable = "." }
 dependencies = [
     { name = "faster-whisper" },
     { name = "numpy" },
-    { name = "nvidia-cublas-cu12" },
-    { name = "nvidia-cudnn-cu12" },
     { name = "sounddevice" },
 ]
 
 [package.optional-dependencies]
-evdev = [
-    { name = "evdev" },
+cuda = [
+    { name = "nvidia-cublas-cu12" },
+    { name = "nvidia-cudnn-cu12" },
 ]
 
 [package.dev-dependencies]
@@ -493,14 +486,13 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "evdev", marker = "extra == 'evdev'", specifier = ">=1.7" },
     { name = "faster-whisper", specifier = ">=1.1" },
     { name = "numpy", specifier = ">=1.26" },
-    { name = "nvidia-cublas-cu12" },
-    { name = "nvidia-cudnn-cu12", specifier = ">=9,<10" },
+    { name = "nvidia-cublas-cu12", marker = "extra == 'cuda'" },
+    { name = "nvidia-cudnn-cu12", marker = "extra == 'cuda'", specifier = ">=9,<10" },
     { name = "sounddevice", specifier = ">=0.5" },
 ]
-provides-extras = ["evdev"]
+provides-extras = ["cuda"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=8" }]

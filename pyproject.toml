@@ -1,19 +1,25 @@
 [project]
 name = "voice-keyboard"
 version = "0.1.0"
-description = "Push-to-talk dictation for Hyprland: hold Right Ctrl, speak, release."
+description = "Push-to-talk dictation for Hyprland: hold Right Alt, speak, release."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "faster-whisper>=1.1",
     "sounddevice>=0.5",
     "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+cuda = [
     "nvidia-cublas-cu12",
     "nvidia-cudnn-cu12>=9,<10",
 ]
 
-[project.optional-dependencies]
-evdev = ["evdev>=1.7"]
+[project.urls]
+Repository = "https://github.com/AlduwaihiRashed/voice-keyboard"
 
 [project.scripts]
 vk = "voice_keyboard.cli:main"

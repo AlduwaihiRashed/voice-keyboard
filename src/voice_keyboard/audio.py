@@ -40,7 +40,6 @@ class Recorder:
         self._watchdog = threading.Thread(target=self._watch, name="audio-watchdog", daemon=True)
         self._error_reported = False
 
-    # --- stream lifecycle ---------------------------------------------------
     def open(self) -> None:
         self._open_stream()
         self._watchdog.start()
@@ -119,7 +118,6 @@ class Recorder:
         self._reinit_portaudio()
         self._open_stream()
 
-    # --- capture -------------------------------------------------------------
     def _callback(self, indata, frames, time_info, status) -> None:  # noqa: ARG002
         self._last_block = time.monotonic()
         block = indata[:, 0].copy()
@@ -185,7 +183,6 @@ def load_wav(path: Path) -> np.ndarray:
     return data
 
 
-# --- feedback sounds -----------------------------------------------------------
 def _tone(path: Path, freqs: list[float], dur: float = 0.07, vol: float = 0.25) -> None:
     rate = 48000
     parts = []

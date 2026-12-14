@@ -81,18 +81,24 @@ class SpeechToText:
         self.cfg = cfg
         self.on_fallback = on_fallback
         self.model = None
+        self.model_name = None
         self.device = None
 
-    # --- loading ---------------------------------------------------------
     def load(self) -> None:
         c = self.cfg
-        if c["device"] == "cuda":
+        device = c["device"]
+        if device == "auto":
+            import ctranslate2
+
+            device = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
+        if device == "cuda":
             if os.environ.get("VK_CUDA_LIBS_SET") != "1":
                 preload_cuda_libs()
             try:
                 t = time.monotonic()
                 self.model = _whisper(c["model"], device="cuda", compute_type=c["compute_type"])
                 self.device = "cuda"
+                self.model_name = c["model"]
                 self._warmup()
                 log.info("loaded %s on cuda in %.1fs", c["model"], time.monotonic() - t)
                 return
@@ -104,11 +110,12 @@ class SpeechToText:
 
     def _load_cpu(self) -> None:
         c = self.cfg
-        model = c["model"] if c["device"] == "cpu" else c["cpu_model"]
+        model = c["model"] if c["device"] == "cpu" else c["cpu_model"]  # explicit "cpu" keeps `model`
         t = time.monotonic()
         self.model = _whisper(model, device="cpu", compute_type=c["cpu_compute_type"],
                                   cpu_threads=max(1, (os.cpu_count() or 4) - 2))
         self.device = "cpu"
+        self.model_name = model
         self._warmup()
         log.info("loaded %s on cpu in %.1fs", model, time.monotonic() - t)
 
@@ -124,7 +131,6 @@ class SpeechToText:
         segs, _ = self.model.transcribe(noise, language=self.cfg["language"], beam_size=1, vad_filter=False)
         list(segs)
 
-    # --- transcription ---------------------------------------------------
     def speech_span(self, audio: np.ndarray) -> tuple[np.ndarray, float]:
         """Trim silence at both ends with Silero VAD; return (trimmed, speech seconds)."""
         from faster_whisper.vad import VadOptions, get_speech_timestamps

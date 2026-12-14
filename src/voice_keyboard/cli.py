@@ -14,7 +14,7 @@ SOCKET = os.path.join(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()
 
 USAGE = """usage: vk <command>
 
-  start | stop      begin / finish a push-to-talk take (bound to Right Alt)
+  start | stop      begin / finish a push-to-talk take (bound to the talk key)
   toggle            start or finish a hands-free take
   cancel            discard the current take
   status            daemon, model and timing information

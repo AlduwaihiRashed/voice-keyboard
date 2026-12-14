@@ -7,6 +7,7 @@ import logging
 import logging.handlers
 import os
 import queue
+import shutil
 import signal
 import socket
 import threading
@@ -30,8 +31,6 @@ class Take:
 
 @dataclass
 class Stats:
-    last_raw: str = ""
-    last_rules: str = ""
     last_text: str = ""
     last_timings: dict = field(default_factory=dict)
     count: int = 0
@@ -65,7 +64,6 @@ class Daemon:
         self.busy = False
         self._shutdown = threading.Event()
 
-    # --- startup ------------------------------------------------------------
     def start_background(self) -> None:
         try:
             self.recorder.open()
@@ -92,6 +90,8 @@ class Daemon:
             return
         if not self.polisher.available():
             log.warning("ollama or model %s unavailable; AI polish disabled until reload", llm["model"])
+            if not shutil.which("ollama"):
+                return  # never installed: polish is optional, don't nag
             self.feedback.error("Voice keyboard: AI polish unavailable",
                                 f"Ollama isn't running or model {llm['model']} isn't pulled.\n"
                                 f"Fix: systemctl --user start ollama && ollama pull {llm['model']}, then vk reload.\n"
@@ -100,7 +100,6 @@ class Daemon:
         self.llm_ready = self.polisher.warmup()
         log.info("ai polish %s (%s)", "ready" if self.llm_ready else "failed warmup", llm["model"])
 
-    # --- callbacks ------------------------------------------------------------
     def _on_limit(self) -> None:
         log.info("max recording length reached")
         self.cmd_stop(force=True)
@@ -111,7 +110,6 @@ class Daemon:
     def _on_stt_fallback(self, reason: str) -> None:
         self.feedback.error("Voice keyboard: using CPU", f"{reason}\nTranscription will be slower. Restart with: systemctl --user restart voice-keyboard")
 
-    # --- commands -------------------------------------------------------------
     def cmd_start(self, toggle: bool = False) -> dict:
         with self.lock:
             if self.started_at is not None:
@@ -186,7 +184,7 @@ class Daemon:
             "ok": True,
             "state": state,
             "stt": {"ready": self.stt_ready.is_set(), "device": self.stt.device,
-                    "model": self.cfg["stt"]["model"] if self.stt.device == "cuda" else self.cfg["stt"]["cpu_model"]},
+                    "model": self.stt.model_name},
             "llm": {"enabled": self.cfg["cleanup"]["llm"]["enabled"], "ready": self.llm_ready,
                     "model": self.cfg["cleanup"]["llm"]["model"]},
             "mic": str(getattr(self.recorder._stream, "device", None)),
@@ -231,7 +229,6 @@ class Daemon:
         result = self._process(audio, window={"class": ""}, inject=False, polish=polish)
         return {"ok": True, **result}
 
-    # --- pipeline ---------------------------------------------------------------
     def _worker(self) -> None:
         while not self._shutdown.is_set():
             take = self.queue.get()
@@ -299,7 +296,7 @@ class Daemon:
         log.debug("raw=%r rules=%r final=%r", tr.text, out["rules"], text)
 
         self.stats.count += 1
-        self.stats.last_raw, self.stats.last_rules, self.stats.last_text = tr.text, out["rules"], text
+        self.stats.last_text = text
         self.stats.last_timings = timings
         if inject:
             self._history(out, cls)
@@ -320,7 +317,6 @@ class Daemon:
         except OSError:
             log.exception("history write failed")
 
-    # --- socket server -----------------------------------------------------------
     def handle(self, req: dict) -> dict:
         cmd = req.get("cmd")
         handlers = {

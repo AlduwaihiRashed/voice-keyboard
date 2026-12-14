@@ -27,13 +27,13 @@ DEFAULTS: dict[str, Any] = {
     },
     "stt": {
         "model": "large-v3-turbo",
-        "device": "cuda",
+        "device": "auto",  # auto | cuda | cpu
         "compute_type": "int8_float16",
         "cpu_model": "small.en",
         "cpu_compute_type": "int8",
         "language": "en",
         "beam_size": 5,
-        "vocabulary": ["Hyprland", "CachyOS", "Noctalia"],
+        "vocabulary": ["Hyprland"],
         "min_speech_ms": 300,
         "no_speech_threshold": 0.6,
         "blocklist": [
@@ -54,11 +54,12 @@ DEFAULTS: dict[str, Any] = {
         "llm": {
             "enabled": True,
             "url": "http://localhost:11434",
-            "model": "qwen3:4b",
+            "model": "gemma4:e2b",
             "timeout_ms": 1500,
             "min_words": 4,
             "keep_alive": "60m",
-            "skip_classes": ["kitty", "Alacritty"],
+            "skip_classes": ["kitty", "Alacritty", "foot", "footclient", "com.mitchellh.ghostty",
+                             "org.wezfurlong.wezterm", "org.kde.konsole", "konsole", "xterm"],
             "max_length_ratio": 1.3,
             "min_similarity": 0.6,
         },
@@ -98,7 +99,7 @@ EXAMPLE = """\
 # Apply changes with: vk reload
 
 [hotkey]
-min_hold_ms = 250            # shorter Right Alt taps are ignored
+min_hold_ms = 250            # shorter push-to-talk taps are ignored
 
 [audio]
 device = "default"           # or a device name/index from: vk devices
@@ -109,10 +110,10 @@ save_wav = false             # keep last recording at ~/.local/state/voice-keybo
 
 [stt]
 model = "large-v3-turbo"
-device = "cuda"              # falls back to cpu automatically
+device = "auto"              # auto | cuda | cpu (cuda falls back to cpu)
 compute_type = "int8_float16"
 language = "en"
-vocabulary = ["Hyprland", "CachyOS", "Noctalia"]
+vocabulary = ["Hyprland"]     # names and terms you want spelled right
 
 [cleanup]
 rules = true
@@ -120,9 +121,9 @@ keep_repeats = ["very", "no", "bye", "so"]
 
 [cleanup.llm]
 enabled = true
-model = "qwen3:4b"
+model = "gemma4:e2b"
 timeout_ms = 1500
-skip_classes = ["kitty", "Alacritty"]
+# skip_classes = [...]       # window classes never polished (default: common terminals)
 
 [inject]
 method = "paste"             # paste | wtype

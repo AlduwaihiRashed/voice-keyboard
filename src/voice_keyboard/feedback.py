@@ -34,7 +34,7 @@ class Feedback:
 
     def recording(self, toggle: bool = False) -> None:
         if self.enabled:
-            self._send("● Recording", "Press the toggle key again to finish" if toggle else "Release Right Alt to finish")
+            self._send("● Recording", "Press the toggle key again to finish" if toggle else "Release the key to finish")
 
     def transcribing(self) -> None:
         if self.enabled:

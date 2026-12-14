@@ -1,4 +1,4 @@
-"""Layer A cleanup: deterministic filler, stutter and repeat removal.
+"""Rule-based cleanup: filler, stutter and repeat removal.
 
 Pure string processing, no dependencies, well under a millisecond per call.
 """

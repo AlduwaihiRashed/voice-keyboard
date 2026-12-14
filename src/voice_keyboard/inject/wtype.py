@@ -12,7 +12,7 @@ def available() -> bool:
 
 def type_text(text: str, delay_ms: int = 0) -> bool:
     if not available():
-        raise FileNotFoundError("wtype is not installed (sudo pacman -S wtype)")
+        raise FileNotFoundError("wtype is not installed")
     cmd = ["wtype"]
     if delay_ms:
         cmd += ["-d", str(delay_ms)]

@@ -1,4 +1,4 @@
-"""Layer B cleanup: light AI polish through a local Ollama model, with guards."""
+"""Optional AI polish through a local Ollama model, with guards against rewording."""
 
 from __future__ import annotations
 
@@ -118,6 +118,7 @@ class Polisher:
             return text, f"failed: {type(e).__name__}"
         out = accept(text, raw, self.cfg["max_length_ratio"], self.cfg["min_similarity"])
         if out is None:
-            log.info("polish rejected: %r -> %r", text, raw)
+            log.info("polish rejected by guard")
+            log.debug("rejected: %r -> %r", text, raw)
             return text, "rejected"
         return out, "ok"
